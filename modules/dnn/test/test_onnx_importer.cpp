@@ -1597,6 +1597,12 @@ TEST_P(Test_ONNX_layers, Conv1d_bias)
     testONNXModels("conv1d_bias");
 }
 
+// Different begin and end pads, as the PyTorch dynamo exporter writes for a causal convolution
+TEST_P(Test_ONNX_layers, Conv1d_asymmetric_pads)
+{
+    testONNXModels("conv1d_asymmetric_pads");
+}
+
 TEST_P(Test_ONNX_layers, Conv1d_variable_weight)
 {
     if (backend == DNN_BACKEND_CUDA)
@@ -1928,6 +1934,16 @@ TEST_P(Test_ONNX_layers, AvePool1d)
     }
 #endif
     testONNXModels("average_pooling_1d");
+}
+
+TEST_P(Test_ONNX_layers, MaxPool1d_asymmetric_pads)
+{
+    testONNXModels("maxpool1d_asymmetric_pads");
+}
+
+TEST_P(Test_ONNX_layers, AvePool1d_asymmetric_pads)
+{
+    testONNXModels("averagepool1d_asymmetric_pads");
 }
 
 TEST_P(Test_ONNX_layers, PoolConv1d)
