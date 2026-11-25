@@ -487,7 +487,19 @@ LayerParams ONNXImporter::getLayerParams(const opencv_onnx::NodeProto& node_prot
                 {
                     // Convolution or pooling.
                     CV_Assert(attribute_proto.ints_size() == 2 || attribute_proto.ints_size() == 4 || attribute_proto.ints_size() == 6);
-                    lp.set("pad", parse(attribute_proto.ints()));
+                    const std::string& op = node_proto.op_type();
+                    if (attribute_proto.ints_size() == 2 &&
+                        (op == "Conv" || op == "MaxPool" || op == "AveragePool" || op == "LpPool"))
+                    {
+                        // 1D: pads are [begin, end]. The layers widen a 1D kernel to two axes and keep the
+                        // first one, so pass the begin and end values for both axes.
+                        const int32_t pad_begin = static_cast<int32_t>(attribute_proto.ints(0));
+                        const int32_t pad_end = static_cast<int32_t>(attribute_proto.ints(1));
+                        const int32_t pads1d[] = {pad_begin, pad_begin, pad_end, pad_end};
+                        lp.set("pad", DictValue::arrayInt(pads1d, 4));
+                    }
+                    else
+                        lp.set("pad", parse(attribute_proto.ints()));
                 }
             }
             else if(attribute_name == "auto_pad")
